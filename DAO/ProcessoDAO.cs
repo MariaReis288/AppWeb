@@ -20,7 +20,6 @@ namespace AppWebExemplo1.DAO
 
 				//Buscando e abrindo conexão com o banco de dados
 				using var con = _conexao.GetConnection();
-				con.Open();
 
 				string sql = "SELECT * FROM processos";
 				using var comando = con.CreateCommand();
@@ -31,13 +30,12 @@ namespace AppWebExemplo1.DAO
 				while (leitor.Read())
 				{
 					var processo = new Processo();
-					processo.Id = leitor.GetInt32("id_pro");
+					processo.Id = leitor.GetInt32("ID_pro");
 					processo.Numero = leitor.GetString("numero_pro");
 					processo.Interessado = leitor.GetString("interessado_pro");
 					processo.Assunto = leitor.GetString("assunto_pro");
 					processo.Descricao = leitor.GetString("descricao_pro");
-
-					//processo.Data = leitor["data_pro"];
+					processo.Situacao = leitor.GetString("situacao_pro");
 
 					lista.Add(processo);
 				}
