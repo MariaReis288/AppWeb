@@ -1,5 +1,9 @@
 ﻿@page "/processos/cadastro"
+@page "/processos/editar/{Id:int}"
 @rendermode InteractiveServer
+@inject ProcessoDAO dao
+@inject NavigationManager NavigationManager
+<PageTitle>Titulo - Sistema de Controle de Processos</PageTitle>
 @inject ProcessoDAO dao;
 @inject NavigationManager NavigationManager;
 
@@ -12,7 +16,7 @@
 <div class="custom-table-card p-4">
 	<EditForm Model="processo" OnValidSubmit="Salvar">
 		<DataAnnotationsValidator />
-		<ValidationSummary class="alert alert-danger"/>
+		<ValidationSummary class="alert alert-danger" />
 		<div class="row mb-3">
 			<div class="col-md-4">
 				<label for="numero" class="form-label">Número</label>
@@ -26,10 +30,10 @@
 				<InputDate id="data" class="form-control" @bind-Value="processo.Data" />
 				<ValidationMessage For="() => processo.Data" />
 			</div>
+
 			<div class="col-md-4">
 				<label for="situacao" class="form-label">Situação</label>
-				<InputSelect id="situacao"
-							 class="form-select"
+				<InputSelect id="situacao" class="form-select"
 							 @bind-Value="processo.Situacao">
 					<option value="Aberto">Aberto</option>
 					<option value="Em analise">Em análise</option>
@@ -39,6 +43,7 @@
 				</InputSelect>
 				<ValidationMessage For="() => processo.Situacao" />
 			</div>
+
 		</div>
 		<div class="row mb-3">
 			<div class="col-md-12">
@@ -75,13 +80,51 @@
 			<a href="/processos" class="btn btn-light border"> Cancelar </a>
 		</div>
 	</EditForm>
+
+	@if (Id.HasValue && !processoEncontrado)
+	{
+		<div class="alert alert-warning" role="alert">
+			Processo não encontrado.
+			<a href="/processos" class="alert-link">Voltar para a lista</a>
+		</div>
+	}
+	else
+	{
+		@* ... EditForm com os campos ... *@
+	}
 </div>
 
 @code {
 	private Processo processo = new();
+	private bool processoEncontrado = true;
+	[Parameter]
+	public int? Id { get; set; }
+	private string Titulo => Id.HasValue ? "Editar Processo" : "Cadastro de Processo";
+	protected override void OnParametersSet()
+	{
+		if (!Id.HasValue)
+		{
+			processo = new Processo();
+			processoEncontrado = true;
+			return;
+		}
+		var processoCarregado = dao.ObterPorId(Id.Value);
+		processoEncontrado = processoCarregado is not null;
+		if (processoCarregado is not null)
+		{
+			processo = processoCarregado;
+		}
+	}
 	private void Salvar()
 	{
-		dao.Inserir(processo);
+		if (Id.HasValue)
+		{
+			dao.Atualizar(processo);
+		}
+		else
+		{
+			dao.Inserir(processo);
+		}
 		NavigationManager.NavigateTo("/processos");
 	}
 }

@@ -1,3 +1,4 @@
+using AppWebExemplo.Configs;
 using AppWebExemplo1.Components;
 using AppWebExemplo1.Configs;
 using AppWebExemplo1.DAO;
@@ -12,7 +13,6 @@ builder.Services.AddRazorComponents()
 //Configuração da conexão com Banco de Dados Mysql
 builder.Services.AddScoped<Conexao>();
 builder.Services.AddScoped<ProcessoDAO>();
-
 
 var app = builder.Build();
 
